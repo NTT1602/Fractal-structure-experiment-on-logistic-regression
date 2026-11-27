@@ -33,7 +33,7 @@ Trên Windows, đặt `PYTHONIOENCODING=utf-8` trước khi chạy (PowerShell: 
 
 ### 0.1 Dữ liệu, margin, loss
 
-Mẫu $(x_i, y_i)$, với $x_i\in\mathbb R^d$ và $y_i\in\{-1,+1\}$, $i=1,\dots,n$. Bộ phân loại tuyến tính thuần nhất (không bias) là $x\mapsto\operatorname{sign}\langle w,x\rangle$. Đặt
+Mẫu $(x_i, y_i)$, với $x_i\in\mathbb R^d$ và $y_i\in\lbrace -1,+1\rbrace $, $i=1,\dots,n$. Bộ phân loại tuyến tính thuần nhất (không bias) là $x\mapsto\operatorname{sign}\langle w,x\rangle$. Đặt
 
 $$
 z_i = y_i x_i, \qquad m_i(w) = \langle w, z_i\rangle \quad(\text{margin của điểm } i).
@@ -44,8 +44,8 @@ $$
 Logistic loss và hàm sigmoid:
 
 $$
-\ell(m)=\ln\!\left(1+e^{-m}\right),\qquad \sigma(t)=\frac{1}{1+e^{-t}},\qquad
-\ell'(m) = -\sigma(-m),\qquad \ell''(m)=\sigma(m)\,\sigma(-m).
+\ell(m)=\ln\negthinspace \left(1+e^{-m}\right),\qquad \sigma(t)=\frac{1}{1+e^{-t}},\qquad
+\ell'(m) = -\sigma(-m),\qquad \ell''(m)=\sigma(m)\thinspace \sigma(-m).
 $$
 
 Với $m$ lớn: $\sigma(-m)\approx e^{-m}$ và $\sigma(m)\approx 1$. Hầu hết các đạo hàm bên dưới dựa trên hai xấp xỉ này.
@@ -57,19 +57,19 @@ F_\lambda(w) = \frac1n\sum_{i=1}^n \ell\big(\langle w,z_i\rangle\big) + \frac\la
 $$
 
 $$
-\nabla F_\lambda(w) = -\frac1n\sum_{i} \sigma(-m_i)\,z_i + \lambda w,\qquad
-\nabla^2 F_\lambda(w) = H(w) = \frac1n\sum_i \sigma(m_i)\sigma(-m_i)\, z_i z_i^\top + \lambda I .
+\nabla F_\lambda(w) = -\frac1n\sum_{i} \sigma(-m_i)\thinspace z_i + \lambda w,\qquad
+\nabla^2 F_\lambda(w) = H(w) = \frac1n\sum_i \sigma(m_i)\sigma(-m_i)\thinspace  z_i z_i^\top + \lambda I .
 $$
 
 Với $\lambda>0$, $F_\lambda$ lồi chặt nên có nghiệm duy nhất $w^\star_\lambda$. Cho gradient bằng 0, ta được **điều kiện dừng**
 
 $$
-\boxed{\;\lambda\, w^\star_\lambda = \frac1n\sum_{i=1}^n s_i\, z_i,\qquad s_i=\sigma\!\big(-m_i(w^\star_\lambda)\big)\;} \tag{$\star$}
+\boxed{\thickspace \lambda\thinspace  w^\star_\lambda = \frac1n\sum_{i=1}^n s_i\thinspace  z_i,\qquad s_i=\sigma\negthinspace \big(-m_i(w^\star_\lambda)\big)\thickspace }\qquad(\star)
 $$
 
 Tức là $w^\star_\lambda$ là tổ hợp tuyến tính của các $z_i$ với trọng số $s_i$. Điểm có margin nhỏ có trọng số lớn, và trọng số giảm như $e^{-m_i}$.
 
-**`hessian(Z, w, lam)`** trả về $H(w)$. **`w_star(Z, lam, w0)`** tìm $w^\star_\lambda$ bằng Newton: $w\leftarrow w - t\,H^{-1}\nabla F_\lambda$, với $t$ chọn theo backtracking Armijo $F_\lambda(w-tp)\le F_\lambda(w)-10^{-4}\,t\,\langle\nabla F_\lambda,p\rangle$. Vòng lặp dừng khi $\lVert\nabla F_\lambda\rVert\le 10^{-11}\,\lambda\max(\lVert w\rVert,10^{-3})$. Khi quét nhiều giá trị $\lambda$, hàm được warm start từ nghiệm của $\lambda$ trước.
+**`hessian(Z, w, lam)`** trả về $H(w)$. **`w_star(Z, lam, w0)`** tìm $w^\star_\lambda$ bằng Newton: $w\leftarrow w - t\thinspace H^{-1}\nabla F_\lambda$, với $t$ chọn theo backtracking Armijo $F_\lambda(w-tp)\le F_\lambda(w)-10^{-4}\thinspace t\thinspace \langle\nabla F_\lambda,p\rangle$. Vòng lặp dừng khi $\lVert\nabla F_\lambda\rVert\le 10^{-11}\thinspace \lambda\max(\lVert w\rVert,10^{-3})$. Khi quét nhiều giá trị $\lambda$, hàm được warm start từ nghiệm của $\lambda$ trước.
 
 ### 0.3 SVM cứng không bias
 
@@ -95,9 +95,9 @@ $$
 
 Từ đó định nghĩa thêm:
 
-- **Entropy và số SV hiệu dụng:** $\;\mathcal H(p) = -\sum_i p_i\ln p_i,\quad k_{\rm eff}=e^{\mathcal H(p)}\in[1,k]$.
-- **Ma trận SV:** $\;G=\sum_i\alpha_i z_i z_i^\top$ (ma trận $d\times d$, chỉ gồm SV, hạng $\le k$).
-- **Độ lớn chuẩn hoá:** $\;\rho(w)=\gamma\lVert w\rVert$. Nếu $w=\rho\,\hat w$ thì mọi SV có margin đúng bằng $\rho$. Vậy $\rho$ vừa là "w lớn gấp bao nhiêu lần $\hat w$", vừa là margin của SV.
+- **Entropy và số SV hiệu dụng:** $\thickspace \mathcal H(p) = -\sum_i p_i\ln p_i,\quad k_{\rm eff}=e^{\mathcal H(p)}\in[1,k]$.
+- **Ma trận SV:** $\thickspace G=\sum_i\alpha_i z_i z_i^\top$ (ma trận $d\times d$, chỉ gồm SV, hạng $\le k$).
+- **Độ lớn chuẩn hoá:** $\thickspace \rho(w)=\gamma\lVert w\rVert$. Nếu $w=\rho\thinspace \hat w$ thì mọi SV có margin đúng bằng $\rho$. Vậy $\rho$ vừa là "w lớn gấp bao nhiêu lần $\hat w$", vừa là margin của SV.
 
 **`svm_nobias(Z)`** giải bài toán đối ngẫu (dạng $\min\ \tfrac12\alpha^\top K\alpha-\mathbf 1^\top\alpha$, $\alpha\ge 0$) bằng L-BFGS-B. Sau đó nó "đánh bóng" nghiệm: trên tập active $A$, giải $K_{AA}\alpha_A=\mathbf 1$ và loại các phần tử $\alpha\le 0$. Hàm trả về $(\hat w,\alpha)$.
 
@@ -107,13 +107,13 @@ Mỗi bước bốc $b$ chỉ số đều, độc lập, có hoàn lại, thành
 
 $$
 w_{t+1}=h_{B_t}(w_t),\qquad
-h_B(w) = (1-\eta\lambda)\,w + \frac{\eta}{b}\sum_{i\in B}\sigma(-\langle w,z_i\rangle)\,z_i .
+h_B(w) = (1-\eta\lambda)\thinspace w + \frac{\eta}{b}\sum_{i\in B}\sigma(-\langle w,z_i\rangle)\thinspace z_i .
 $$
 
-Đây đúng là $w - \eta\big(\nabla_{\!B}\text{loss} + \lambda w\big)$. Mỗi batch cho một ánh xạ $h_B$, nên SGD là một **IFS**. Jacobian của một bước là
+Đây đúng là $w - \eta\big(\nabla_{\negthinspace B}\text{loss} + \lambda w\big)$. Mỗi batch cho một ánh xạ $h_B$, nên SGD là một **IFS**. Jacobian của một bước là
 
 $$
-J_B(w) = Dh_B(w) = (1-\eta\lambda)\,I - \frac\eta b\sum_{i\in B}\sigma(m_i)\sigma(-m_i)\,z_i z_i^\top ,
+J_B(w) = Dh_B(w) = (1-\eta\lambda)\thinspace I - \frac\eta b\sum_{i\in B}\sigma(m_i)\sigma(-m_i)\thinspace z_i z_i^\top ,
 $$
 
 một ma trận **đối xứng**, với $\mathbb E_B[J_B(w)] = I-\eta H(w)$.
@@ -128,7 +128,7 @@ một ma trận **đối xứng**, với $\mathbb E_B[J_B(w)] = I-\eta H(w)$.
 **`designed2d(n, k, rng, γ=1, a=(a₁,a₂), gap=1, s=1, τ=1.5, φ=30°)`** sinh dữ liệu trong $\mathbb R^2$. Đặt $u=(\cos\varphi,\sin\varphi)$ và $u_\perp=(-\sin\varphi,\cos\varphi)$.
 
 - **SV:** với $k=1$, $z_1=\gamma u$. Với $k=2$, $z_1=\gamma u+a_1u_\perp$ và $z_2=\gamma u-a_2u_\perp$.
-- **$n-k$ điểm còn lại:** $z=p\,u+\ell\,u_\perp$, với $p\sim\mathcal U[\gamma+\mathrm{gap},\ \gamma+\mathrm{gap}+s]$ và $\ell\sim\mathcal U[-\tau,\tau]$. Margin của chúng dưới $\hat w$ là $p/\gamma\ \ge 1+\mathrm{gap}/\gamma$.
+- **$n-k$ điểm còn lại:** $z=p\thinspace u+\ell\thinspace u_\perp$, với $p\sim\mathcal U[\gamma+\mathrm{gap},\ \gamma+\mathrm{gap}+s]$ và $\ell\sim\mathcal U[-\tau,\tau]$. Margin của chúng dưới $\hat w$ là $p/\gamma\ \ge 1+\mathrm{gap}/\gamma$.
 
 Khi đó $\hat w = u/\gamma$. Với $k=2$, giải $\sum\alpha_iz_i=u/\gamma$ được
 
@@ -138,11 +138,11 @@ p=\Big(\tfrac{a_2}{a_1+a_2},\tfrac{a_1}{a_1+a_2}\Big),
 $$
 
 $$
-G = u u^\top + \frac{a_1a_2}{\gamma^2}\,u_\perp u_\perp^\top
-\quad\Longrightarrow\quad \operatorname{eig}(G)=\Big\{1,\ \frac{a_1a_2}{\gamma^2}\Big\}\ (k=2),\qquad \{1,\ 0\}\ (k=1).
+G = u u^\top + \frac{a_1a_2}{\gamma^2}\thinspace u_\perp u_\perp^\top
+\quad\Longrightarrow\quad \operatorname{eig}(G)=\Big\lbrace 1,\ \frac{a_1a_2}{\gamma^2}\Big\rbrace \ (k=2),\qquad \lbrace 1,\ 0\rbrace \ (k=1).
 $$
 
-**`designed_d(n, k, d, rng, γ=1, a=1, gap=1, s=1, τ=0.5)`** sinh dữ liệu trong $\mathbb R^d$ với $\hat w=e_1/\gamma$. Các SV là $\gamma e_1 + a\,v_j$ ($j=1..k$), với $v_j$ là các đỉnh (chuẩn hoá) của một đơn hình đều nằm trong $\operatorname{span}\{e_2,\dots,e_k\}$. Do đó $\dim\operatorname{span}(\text{SV})=k$. Các điểm còn lại là $p\,e_1+\ell$, với $\ell\in[-\tau,\tau]^{d-1}$ nằm trên các toạ độ $2..d$.
+**`designed_d(n, k, d, rng, γ=1, a=1, gap=1, s=1, τ=0.5)`** sinh dữ liệu trong $\mathbb R^d$ với $\hat w=e_1/\gamma$. Các SV là $\gamma e_1 + a\thinspace v_j$ ($j=1..k$), với $v_j$ là các đỉnh (chuẩn hoá) của một đơn hình đều nằm trong $\operatorname{span}\lbrace e_2,\dots,e_k\rbrace $. Do đó $\dim\operatorname{span}(\text{SV})=k$. Các điểm còn lại là $p\thinspace e_1+\ell$, với $\ell\in[-\tau,\tau]^{d-1}$ nằm trên các toạ độ $2..d$.
 
 ### 0.6 Bảng đối chiếu code ↔ ký hiệu
 
@@ -168,15 +168,15 @@ $$
 Với $\lambda=0$, dữ liệu tách được, và learning rate đủ nhỏ, GD và SGD thoả (Soudry et al. 2018; Nacson et al. 2019)
 
 $$
-w_t = \hat w\,\ln t + r_t,\qquad \sup_t\lVert r_t\rVert<\infty .
+w_t = \hat w\thinspace \ln t + r_t,\qquad \sup_t\lVert r_t\rVert<\infty .
 $$
 
 Hệ quả:
 
 $$
 \lVert w_t\rVert = \frac1\gamma\ln t + O(1),\qquad
-\left\lVert\frac{w_t}{\lVert w_t\rVert}-\frac{\hat w}{\lVert\hat w\rVert}\right\rVert = O\!\Big(\frac1{\ln t}\Big),\qquad
-F_0(w_t)=O\!\Big(\frac1t\Big).
+\left\lVert\frac{w_t}{\lVert w_t\rVert}-\frac{\hat w}{\lVert\hat w\rVert}\right\rVert = O\negthinspace \Big(\frac1{\ln t}\Big),\qquad
+F_0(w_t)=O\negthinspace \Big(\frac1t\Big).
 $$
 
 **Suy luận heuristic.** Ở giai đoạn muộn, chỉ SV còn đóng góp gradient đáng kể, và $w\approx\rho\hat w$ với $\rho=\gamma^2\langle w,\hat w\rangle$. Chiếu một bước (lấy trung bình theo batch) lên $\hat w$:
@@ -185,13 +185,13 @@ $$
 \rho_{t+1}-\rho_t=\gamma^2\Big\langle \frac\eta n\sum_i s_iz_i,\hat w\Big\rangle\approx \frac{\eta\gamma^2}{n}\sum_{i\in\rm SV}e^{-m_i}\approx \frac{\eta\gamma^2k'}{n}e^{-\rho_t}
 $$
 
-với $k'$ là một hằng số cỡ số SV. Coi đây là phương trình vi phân $\dot\rho=c\,e^{-\rho}$, ta được $e^{\rho_t}\approx ct$. Từ đó $\rho_t\approx\ln t$, $\lVert w_t\rVert=\rho_t/\gamma\approx\gamma^{-1}\ln t$, và $F_0\approx\frac{k'}{n}e^{-\rho_t}\propto 1/t$. Phần dư $r_t$ bị chặn, nên sai lệch hướng $\approx\lVert r_{t,\perp}\rVert/\lVert w_t\rVert\propto 1/\ln t$.
+với $k'$ là một hằng số cỡ số SV. Coi đây là phương trình vi phân $\dot\rho=c\thinspace e^{-\rho}$, ta được $e^{\rho_t}\approx ct$. Từ đó $\rho_t\approx\ln t$, $\lVert w_t\rVert=\rho_t/\gamma\approx\gamma^{-1}\ln t$, và $F_0\approx\frac{k'}{n}e^{-\rho_t}\propto 1/t$. Phần dư $r_t$ bị chặn, nên sai lệch hướng $\approx\lVert r_{t,\perp}\rVert/\lVert w_t\rVert\propto 1/\ln t$.
 
-**Linear scaling $\eta=\eta_0 b$.** Một bước dịch chuyển $\eta_0 b\cdot\overline{\nabla}_B$, và mỗi epoch có $n/b$ bước. Tổng dịch chuyển mỗi epoch vì thế $\approx\eta_0 n\,\overline\nabla$, không phụ thuộc $b$. Khi vẽ theo epoch, các đường của các $b$ khác nhau trùng nhau.
+**Linear scaling $\eta=\eta_0 b$.** Một bước dịch chuyển $\eta_0 b\cdot\overline{\nabla}_B$, và mỗi epoch có $n/b$ bước. Tổng dịch chuyển mỗi epoch vì thế $\approx\eta_0 n\thinspace \overline\nabla$, không phụ thuộc $b$. Khi vẽ theo epoch, các đường của các $b$ khác nhau trùng nhau.
 
 ### Code (`run_mechanism.py`, `E1`)
 
-- Dữ liệu `designed2d(100, 2)` với $\gamma=1$ và $a=(1,0.5)$. Chạy $R=8$ chuỗi từ $w_0=0$ với $\eta_0=0.05$, $b\in\{1,4,16\}$, $\eta=\eta_0b$, tới $30\,000$ epoch, và đo tại 55 mốc cách đều theo thang log.
+- Dữ liệu `designed2d(100, 2)` với $\gamma=1$ và $a=(1,0.5)$. Chạy $R=8$ chuỗi từ $w_0=0$ với $\eta_0=0.05$, $b\in\lbrace 1,4,16\rbrace $, $\eta=\eta_0b$, tới $30\thinspace 000$ epoch, và đo tại 55 mốc cách đều theo thang log.
 - Ba đại lượng (trung bình trên $R$ chuỗi): $\lVert w_t\rVert$, $D_t=\lVert w_t/\lVert w_t\rVert-\hat w/\lVert\hat w\rVert\rVert$, và $L_t=\frac1n\sum_i\ell(m_i(w_t))$.
 - Hồi quy trên epoch $\ge 3000$: độ dốc của $\lVert w\rVert$ theo $\ln t$ (lý thuyết: $1/\gamma$) và của $\ln L$ theo $\ln t$ (lý thuyết: $-1$). Thêm $D_t\cdot\ln t_{\rm step}$ với $t_{\rm step}=\text{epoch}\cdot n/b$, đại lượng này phải gần hằng số.
 
@@ -227,7 +227,7 @@ Cả hai đều là tổ hợp tuyến tính của các $z_i$. Hướng của $w
 
 **Định lượng $\rho_\lambda$.** Giả thiết (ở bậc dẫn đầu khi $\lambda\to0$):
 
-- (A1) $w^\star_\lambda=\rho\,\hat w+v$, với $\rho=\gamma^2\langle w^\star_\lambda,\hat w\rangle$, $v\perp\hat w$, và $\lVert v\rVert=O(1)$;
+- (A1) $w^\star_\lambda=\rho\thinspace \hat w+v$, với $\rho=\gamma^2\langle w^\star_\lambda,\hat w\rangle$, $v\perp\hat w$, và $\lVert v\rVert=O(1)$;
 - (A2) các điểm không phải SV có $s_i$ không đáng kể;
 - (A3) $s_i\approx e^{-m_i}$;
 - các SV độc lập tuyến tính, nên hệ số trong $(\star)$ là duy nhất.
@@ -235,7 +235,7 @@ Cả hai đều là tổ hợp tuyến tính của các $z_i$. Hướng của $w
 So hệ số của $z_i$ ($i\in$ SV) hai vế của $(\star)$, bỏ qua $\lambda v=O(\lambda)$ so với $\lambda\rho$:
 
 $$
-\frac1n e^{-m_i}=\lambda\rho\,\alpha_i
+\frac1n e^{-m_i}=\lambda\rho\thinspace \alpha_i
 \quad\Longrightarrow\quad
 m_i=\ln\frac{\gamma^2}{n\lambda\rho}-\ln p_i .
 $$
@@ -245,7 +245,7 @@ Lấy trung bình có trọng số $p_i$ và dùng $\sum_ip_im_i=\gamma^2\langle
 $$
 \rho=\ln\frac{\gamma^2}{n\lambda\rho}+\mathcal H(p)
 \qquad\Longrightarrow\qquad
-\boxed{\;\rho+\ln\rho=\ln\frac{k_{\rm eff}\,\gamma^2}{n\lambda}\;}
+\boxed{\thickspace \rho+\ln\rho=\ln\frac{k_{\rm eff}\thinspace \gamma^2}{n\lambda}\thickspace }
 $$
 
 Nghiệm có dạng $\rho_\lambda=\ln\frac1\lambda-\ln\ln\frac1\lambda+O(1)$, nên $\lVert w^\star_\lambda\rVert=\rho_\lambda/\gamma\approx\gamma^{-1}\ln(1/\lambda)$. So với E1 ($\lVert w_t\rVert\approx\gamma^{-1}\ln t$): **$\lambda$ đóng vai trò của $1/t$**.
@@ -258,15 +258,15 @@ Nghiệm có dạng $\rho_\lambda=\ln\frac1\lambda-\ln\ln\frac1\lambda+O(1)$, n�
 **Góc lệch.** Từ $m_i=\rho+\langle v,z_i\rangle$ ta có $\langle v,z_i\rangle=\ln(1/p_i)-\mathcal H(p)$. Vế phải **không phụ thuộc $\lambda$**, nên $v$ là một vector cố định, và
 
 $$
-\angle(w^\star_\lambda,\hat w)\approx\frac{\lVert v\rVert}{\lVert w^\star_\lambda\rVert}=\frac{\gamma\lVert v\rVert}{\rho_\lambda}=O\!\Big(\frac{1}{\ln(1/\lambda)}\Big).
+\angle(w^\star_\lambda,\hat w)\approx\frac{\lVert v\rVert}{\lVert w^\star_\lambda\rVert}=\frac{\gamma\lVert v\rVert}{\rho_\lambda}=O\negthinspace \Big(\frac{1}{\ln(1/\lambda)}\Big).
 $$
 
 Với `designed2d`, $k=2$, đặt $v=\beta u_\perp$, ta được $\beta=\big(\ln(1/p_1)-\mathcal H(p)\big)/a_1$. Với $a=(1,0.5)$: $p=(1/3,2/3)$, $k_{\rm eff}=1.890$, $\beta=0.462$, và dự đoán góc $\approx 26.5^\circ/\rho_\lambda$.
 
-**Vì sao các điểm không phải SV biến mất.** Với $i\notin$ SV, margin là $m_i\approx\rho\,(1+\delta_i)$ với $\delta_i\ge\mathrm{gap}/\gamma$. Do đó
+**Vì sao các điểm không phải SV biến mất.** Với $i\notin$ SV, margin là $m_i\approx\rho\thinspace (1+\delta_i)$ với $\delta_i\ge\mathrm{gap}/\gamma$. Do đó
 
 $$
-\frac{s_i}{s_{\rm SV}}\approx e^{-\rho\,\delta_i}\ \xrightarrow[\lambda\to0]{}\ 0 .
+\frac{s_i}{s_{\rm SV}}\approx e^{-\rho\thinspace \delta_i}\ \xrightarrow[\lambda\to0]{}\ 0 .
 $$
 
 Margin của mọi điểm tăng cùng tỉ lệ $\rho$, nhưng trọng số giảm theo hàm mũ của margin. Gradient vì thế tự "lọc" ra các SV. Đây là cơ chế của implicit bias.
@@ -279,7 +279,7 @@ Margin của mọi điểm tăng cùng tỉ lệ $\rho$, nhưng trọng số gi�
   - góc $\arccos\langle w^\star_\lambda/\lVert w^\star_\lambda\rVert,\ \hat w/\lVert\hat w\rVert\rangle$, tính bằng độ;
   - khoảng cách total variation $\mathrm{TV}=\tfrac12\sum_i\big\lvert s_i/\textstyle\sum_js_j-p_i\big\rvert$.
 - Đường dự đoán: giải $\rho+\ln\rho=c$ bằng Newton một biến, $\rho\leftarrow\rho-(\rho+\ln\rho-c)/(1+1/\rho)$.
-- **SGD dừng** ($\eta=0.5$, $b=1$, $\lambda\in\{10^{-1},\dots,10^{-4}\}$): 64 chuỗi bắt đầu tại $w^\star_\lambda$, burn-in $2\tau$, rồi ghi 60 mẫu, mỗi $\tau/4$ bước một mẫu. Vì $\hat w\parallel u$, góc có dấu là $\theta=\operatorname{atan2}(\langle w,u_\perp\rangle,\langle w,u\rangle)$. Code ghi lại $\lvert\bar\theta\rvert$ (bias của tâm đám mây) và $\operatorname{std}\theta$ (độ rộng đám mây).
+- **SGD dừng** ($\eta=0.5$, $b=1$, $\lambda\in\lbrace 10^{-1},\dots,10^{-4}\rbrace $): 64 chuỗi bắt đầu tại $w^\star_\lambda$, burn-in $2\tau$, rồi ghi 60 mẫu, mỗi $\tau/4$ bước một mẫu. Vì $\hat w\parallel u$, góc có dấu là $\theta=\operatorname{atan2}(\langle w,u_\perp\rangle,\langle w,u\rangle)$. Code ghi lại $\lvert\bar\theta\rvert$ (bias của tâm đám mây) và $\operatorname{std}\theta$ (độ rộng đám mây).
 
 ### Kết quả (`out/E2.json`)
 
@@ -311,16 +311,16 @@ Margin của mọi điểm tăng cùng tỉ lệ $\rho$, nhưng trọng số gi�
 
 ### Lý thuyết: Hessian tại $w^\star_\lambda$
 
-Tại $w^\star_\lambda$, với SV ta có $\sigma(m_i)\approx1$ và $\frac1n s_i\approx\lambda\rho\,\alpha_i$ (từ E2). Phần không phải SV không đáng kể. Do đó
+Tại $w^\star_\lambda$, với SV ta có $\sigma(m_i)\approx1$ và $\frac1n s_i\approx\lambda\rho\thinspace \alpha_i$ (từ E2). Phần không phải SV không đáng kể. Do đó
 
 $$
-H(w^\star_\lambda)=\frac1n\sum_i\sigma(m_i)\,s_i\,z_iz_i^\top+\lambda I
+H(w^\star_\lambda)=\frac1n\sum_i\sigma(m_i)\thinspace s_i\thinspace z_iz_i^\top+\lambda I
 \ \approx\ \lambda\rho\sum_{i}\alpha_iz_iz_i^\top+\lambda I
-=\boxed{\;\lambda\,(I+\rho_\lambda G)\;}
+=\boxed{\thickspace \lambda\thinspace (I+\rho_\lambda G)\thickspace }
 $$
 
 $$
-\operatorname{eig}_j\!\big(H(w^\star_\lambda)\big)/\lambda\ \approx\ 1+\rho_\lambda\,g_j,\qquad g_j=\operatorname{eig}_j(G).
+\operatorname{eig}_j\negthinspace \big(H(w^\star_\lambda)\big)/\lambda\ \approx\ 1+\rho_\lambda\thinspace g_j,\qquad g_j=\operatorname{eig}_j(G).
 $$
 
 Với `designed2d`:
@@ -328,7 +328,7 @@ Với `designed2d`:
 | hướng | $H/\lambda$ |
 |---|---|
 | dọc $\hat w$ | $1+\rho$ |
-| vuông góc, $k=2$ | $1+\rho\,a_1a_2/\gamma^2$ |
+| vuông góc, $k=2$ | $1+\rho\thinspace a_1a_2/\gamma^2$ |
 | vuông góc, $k=1$ | $1$ (chỉ còn regularization) |
 
 Phần bị bỏ qua là $\frac1n\sum_{i\notin\rm SV}s_iz_iz_i^\top$. So với $\lambda$, nó có cỡ $\propto\lambda^{\delta}\times$ (thừa số log), với $\delta$ là khe margin tương đối. Nó $\to0$ khi $\lambda\to0$, nhưng có thể đáng kể ở $\lambda$ vừa phải. Với $k=1$, theo hướng vuông góc, $\lambda$ rất nhỏ nên phần này dễ chiếm ưu thế (xem E4c).
@@ -345,7 +345,7 @@ $$
 Tốc độ co là $\chi_1=-\ell_1\le\chi_2=-\ell_2$; $\chi_1$ là hướng co **yếu nhất**. Vì $\mathbb E J=I-\eta H$, với $\eta$ nhỏ, tích các $J$ hành xử như $e^{-\eta HT}$, nên
 
 $$
-\chi_j\approx\eta\,\operatorname{eig}_j\!\big(H(w^\star_\lambda)\big)\approx\eta\lambda\,(1+\rho_\lambda g_j).
+\chi_j\approx\eta\thinspace \operatorname{eig}_j\negthinspace \big(H(w^\star_\lambda)\big)\approx\eta\lambda\thinspace (1+\rho_\lambda g_j).
 $$
 
 **Chuẩn toán tử bị kẹt khi $b<d$.** Gọi $c_i=\sigma(m_i)\sigma(-m_i)\in(0,\tfrac14]$. Với $b<d$, luôn tồn tại $v\ne0$ vuông góc với mọi $z_i$, $i\in B$. Khi đó $J_Bv=(1-\eta\lambda)v$. Các trị riêng còn lại nằm trong $\big[1-\eta\lambda-\tfrac\eta b\sum_{i\in B}c_i\lVert z_i\rVert^2,\ 1-\eta\lambda\big]$. Nếu $\tfrac\eta b\sum_{i\in B}c_i\lVert z_i\rVert^2\le2(1-\eta\lambda)$ (đúng với mọi cấu hình đo Lyapunov ở E3 và E5, vì $c_i\le\tfrac14$, $\eta\le0.8$, $b=1$ và $\lVert z_i\rVert^2\le11.25$), thì vì $J_B$ đối xứng,
@@ -360,9 +360,9 @@ $$
 
 ### Code (`run_mechanism.py`, `E3`)
 
-- 5 bộ dữ liệu `designed2d(100, k, a)`: $k=1$; $k=2$ với $a_1a_2\in\{0.25,0.5,1,2\}$.
-- Với $\lambda\in\{10^{-2},10^{-3},10^{-4},10^{-6},10^{-8}\}$: so $\operatorname{eig}(H(w^\star_\lambda))/\lambda$ chính xác với $1+\rho_\lambda g_j$. Cả hai được sắp xếp tăng dần.
-- Với $\lambda\ge10^{-4}$: chạy SGD ($\eta=0.5$, $b=1$, 64 chuỗi bắt đầu tại $w^\star_\lambda$, burn-in $\tau$, đo trong $\min(4\tau,60\,000)$ bước) với `lyap=True`. Tại **mỗi bước**, với $J$ tính tại vị trí hiện tại của SGD và điểm vừa bốc:
+- 5 bộ dữ liệu `designed2d(100, k, a)`: $k=1$; $k=2$ với $a_1a_2\in\lbrace 0.25,0.5,1,2\rbrace $.
+- Với $\lambda\in\lbrace 10^{-2},10^{-3},10^{-4},10^{-6},10^{-8}\rbrace $: so $\operatorname{eig}(H(w^\star_\lambda))/\lambda$ chính xác với $1+\rho_\lambda g_j$. Cả hai được sắp xếp tăng dần.
+- Với $\lambda\ge10^{-4}$: chạy SGD ($\eta=0.5$, $b=1$, 64 chuỗi bắt đầu tại $w^\star_\lambda$, burn-in $\tau$, đo trong $\min(4\tau,60\thinspace 000)$ bước) với `lyap=True`. Tại **mỗi bước**, với $J$ tính tại vị trí hiện tại của SGD và điểm vừa bốc:
   - lặp luỹ thừa: $v=Jq$, cộng dồn $\ln\lVert v\rVert$ vào $\ell_1$, rồi $q\leftarrow v/\lVert v\rVert$;
   - cộng dồn $\ln\lvert\det J\rvert$ (tổng các số mũ) và $\ln\lVert J\rVert_{\rm op}=\ln\max\lvert\operatorname{eig}J\rvert$.
 - Lấy trung bình theo thời gian, rồi theo 64 chuỗi: $\chi_1=-\ell_1$, $\chi_2=-\ell_2=-\big[(\ell_1+\ell_2)-\ell_1\big]$. So với $\eta\operatorname{eig}_j(H)$ (tính riêng bằng Newton) và với $-\ln(1-\eta\lambda)$.
@@ -401,7 +401,7 @@ $$
 Đặt $\delta_t=w_t-w^\star_\lambda$. Gần $w^\star_\lambda$, với $b=1$:
 
 $$
-\delta_{t+1}=(I-\eta H)\,\delta_t-\eta\,\xi_t,\qquad
+\delta_{t+1}=(I-\eta H)\thinspace \delta_t-\eta\thinspace \xi_t,\qquad
 \xi_t=-s_{i_t}z_{i_t}+\lambda w^\star_\lambda,\quad\mathbb E\xi_t=0,
 $$
 
@@ -412,11 +412,11 @@ $$
 Hiệp phương sai dừng $\Sigma$ thoả phương trình Lyapunov rời rạc
 
 $$
-\boxed{\;\Sigma=A\Sigma A^\top+\eta^2C,\qquad A=I-\eta H\;}
-\qquad\xrightarrow{\ \eta\ \text{nhỏ}\ }\qquad H\Sigma+\Sigma H\approx\eta\,C .
+\boxed{\thickspace \Sigma=A\Sigma A^\top+\eta^2C,\qquad A=I-\eta H\thickspace }
+\qquad\xrightarrow{\ \eta\ \text{nhỏ}\ }\qquad H\Sigma+\Sigma H\approx\eta\thinspace C .
 $$
 
-Nếu $H$ và $C$ gần như cùng hệ trục riêng thì $\Sigma_{jj}\approx\eta\,C_{jj}/(2H_{jj})$. Nghĩa là **độ rộng theo mỗi hướng = nhiễu bơm vào ÷ tốc độ co**.
+Nếu $H$ và $C$ gần như cùng hệ trục riêng thì $\Sigma_{jj}\approx\eta\thinspace C_{jj}/(2H_{jj})$. Nghĩa là **độ rộng theo mỗi hướng = nhiễu bơm vào ÷ tốc độ co**.
 
 **Vì sao đám mây nằm trong span(SV).** Nhiễu $\xi$ là tổ hợp của các $s_iz_i$. Theo hướng nằm ngoài $\operatorname{span}(\text{SV})$, chỉ có các điểm không phải SV bơm nhiễu, với $s_i$ nhỏ theo hàm mũ. Do đó $C$ gần như có hạng $k$, nằm trong span(SV), và đám mây dẹt theo các hướng còn lại.
 
@@ -424,20 +424,20 @@ Lưu ý: với $k=1$, hướng $u_\perp$ là hướng **co yếu nhất** (E3), 
 
 **Định lượng cho $k=1$ (`designed2d`, $\gamma=1$).** Đặt $\Delta=\mathrm{gap}$. SV có margin $\rho$ và $e^{-\rho}\approx n\lambda\rho$ (E2 với $k_{\rm eff}=1$). Các điểm khác có margin $(1+\Delta+U)\rho$ với $U\sim\mathcal U[0,1]$, và lệch ngang $\ell\sim\mathcal U[-\tau,\tau]$.
 
-- Dọc $u$: $C_\parallel\approx n\lambda^2\rho^2$ và $H_\parallel\approx\lambda(1+\rho)$, nên $\Sigma_\parallel\approx\eta\,n\lambda\rho/2$.
-- Vuông góc: $C_\perp\approx\frac{\tau^2}{3}\,\mathbb E_U\big[e^{-2(1+\Delta+U)\rho}\big]$ và $H_\perp\approx\lambda+H^{\rm far}_\perp$, với $H^{\rm far}_\perp\approx\frac{\tau^2}{3}\,\mathbb E_U\big[e^{-(1+\Delta+U)\rho}\big]$.
+- Dọc $u$: $C_\parallel\approx n\lambda^2\rho^2$ và $H_\parallel\approx\lambda(1+\rho)$, nên $\Sigma_\parallel\approx\eta\thinspace n\lambda\rho/2$.
+- Vuông góc: $C_\perp\approx\frac{\tau^2}{3}\thinspace \mathbb E_U\big[e^{-2(1+\Delta+U)\rho}\big]$ và $H_\perp\approx\lambda+H_\perp^{\rm far}$, với $H_\perp^{\rm far}\approx\frac{\tau^2}{3}\thinspace \mathbb E_U\big[e^{-(1+\Delta+U)\rho}\big]$.
 
 Có hai chế độ, tuỳ theo số hạng nào chiếm ưu thế trong $H_\perp$:
 
 $$
 \frac{\Sigma_\perp}{\Sigma_\parallel}\approx
 \begin{cases}
-\dfrac{(n\lambda\rho)^{\Delta}}{2}, & H^{\rm far}_\perp\gg\lambda\quad(\text{độ cong }\perp\text{ do điểm xa}),\\[2ex]
-\text{const}\cdot(n\lambda\rho)^{2\Delta}\times\text{(log)}, & H^{\rm far}_\perp\ll\lambda\quad(\text{độ cong }\perp\text{ do regularization}).
+\dfrac{(n\lambda\rho)^{\Delta}}{2}, & H_\perp^{\rm far}\gg\lambda\quad(\text{độ cong }\perp\text{ do điểm xa}),\cr
+\text{const}\cdot(n\lambda\rho)^{2\Delta}\times\text{(log)}, & H_\perp^{\rm far}\ll\lambda\quad(\text{độ cong }\perp\text{ do regularization}).
 \end{cases}
 $$
 
-Vì $H^{\rm far}_\perp/\lambda\propto\lambda^{\Delta}\to0$, **tiệm cận thật sự là $\lambda^{2\Delta}$** (với thừa số log). Với các tham số trong code, khoảng $\lambda\in[10^{-6},10^{-4}]$ nằm ở vùng chuyển tiếp giữa hai chế độ. Ví dụ với $\Delta=0.5$, $\lambda=10^{-6}$ ($\rho=7.57$): công thức chế độ 1 cho $0.0138$, còn đo được (tuyến tính hoá) là $0.0135$.
+Vì $H_\perp^{\rm far}/\lambda\propto\lambda^{\Delta}\to0$, **tiệm cận thật sự là $\lambda^{2\Delta}$** (với thừa số log). Với các tham số trong code, khoảng $\lambda\in[10^{-6},10^{-4}]$ nằm ở vùng chuyển tiếp giữa hai chế độ. Ví dụ với $\Delta=0.5$, $\lambda=10^{-6}$ ($\rho=7.57$): công thức chế độ 1 cho $0.0138$, còn đo được (tuyến tính hoá) là $0.0135$.
 
 ### Lý thuyết: số chiều đếm ô (box-counting)
 
@@ -452,13 +452,13 @@ Một dải dài $L$, dày $\sigma_\perp\ll L$, có $s_j\approx1$ khi $\delta\gg
 
 ### Code (`run_mechanism.py`, `E4`)
 
-- **(a, b)** `designed2d(100, k)` với $k\in\{1,2\}$, $\mathrm{gap}=2$, $\lambda=10^{-4}$, $\eta=0.5$. Chạy 256 chuỗi × 4000 mẫu (mỗi 20 bước), khoảng $10^6$ điểm. Toạ độ là $(\langle\delta,u\rangle,\langle\delta,u_\perp\rangle)$. Đếm ô với $\delta_j=D/2^j$, $j=1..12$, trong đó $D$ là đường kính. Chỉ dùng các mức có $N<M/20$ ($M$ là số điểm). Khi $N$ gần $M$, mỗi điểm chiếm một ô riêng và độ dốc tụt về 0 một cách giả tạo.
-- **(c)** $k=1$, $\mathrm{gap}\in\{0.5,1\}$. Tỉ lệ phương sai ngoài span(SV) là $\dfrac{u_\perp^\top\Sigma u_\perp}{\operatorname{tr}\Sigma}$, tính theo hai cách:
+- **(a, b)** `designed2d(100, k)` với $k\in\lbrace 1,2\rbrace $, $\mathrm{gap}=2$, $\lambda=10^{-4}$, $\eta=0.5$. Chạy 256 chuỗi × 4000 mẫu (mỗi 20 bước), khoảng $10^6$ điểm. Toạ độ là $(\langle\delta,u\rangle,\langle\delta,u_\perp\rangle)$. Đếm ô với $\delta_j=D/2^j$, $j=1..12$, trong đó $D$ là đường kính. Chỉ dùng các mức có $N<M/20$ ($M$ là số điểm). Khi $N$ gần $M$, mỗi điểm chiếm một ô riêng và độ dốc tụt về 0 một cách giả tạo.
+- **(c)** $k=1$, $\mathrm{gap}\in\lbrace 0.5,1\rbrace $. Tỉ lệ phương sai ngoài span(SV) là $\dfrac{u_\perp^\top\Sigma u_\perp}{\operatorname{tr}\Sigma}$, tính theo hai cách:
   - giải phương trình Lyapunov (`ou_cov`, 19 giá trị $\lambda\in[10^{-6},10^{-1.5}]$);
-  - đo trực tiếp từ SGD (128 chuỗi × 40 mẫu, $\lambda\in\{10^{-2},10^{-3},10^{-4}\}$).
+  - đo trực tiếp từ SGD (128 chuỗi × 40 mẫu, $\lambda\in\lbrace 10^{-2},10^{-3},10^{-4}\rbrace $).
 
   Độ dốc log-log được fit trên 8 giá trị $\lambda$ nhỏ nhất.
-- **(d)** `designed_d(200, k, 10)` với $k\in\{1,3,5\}$, $\lambda=10^{-3}$. Chạy 128 chuỗi × 200 mẫu, rồi lấy trị riêng của ma trận hiệp phương sai mẫu (PCA), chia cho trị riêng lớn nhất.
+- **(d)** `designed_d(200, k, 10)` với $k\in\lbrace 1,3,5\rbrace $, $\lambda=10^{-3}$. Chạy 128 chuỗi × 200 mẫu, rồi lấy trị riêng của ma trận hiệp phương sai mẫu (PCA), chia cho trị riêng lớn nhất.
 
 ### Kết quả (`out/E4.json`)
 
@@ -514,11 +514,11 @@ Có một cú rơi rõ ràng ngay sau đúng $k$ hướng: **số hướng đán
 **Lỗi.** Lỗi 0-1 và logistic, trên tập train $S$ và trên phân phối $\mathcal D$:
 
 $$
-\widehat L_{01}(w)=\frac1n\sum_i\mathbf 1\{\langle w,z_i\rangle\le0\},\qquad
+\widehat L_{01}(w)=\frac1n\sum_i\mathbf 1\lbrace \langle w,z_i\rangle\le0\rbrace ,\qquad
 L_{01}(w)=\Pr_{z\sim\mathcal D}\big[\langle w,z\rangle\le0\big].
 $$
 
-$L_{01}$ được ước lượng trên một tập test chung gồm $20\,000$ điểm.
+$L_{01}$ được ước lượng trên một tập test chung gồm $20\thinspace 000$ điểm.
 
 **Trung bình theo độ đo dừng.** SGD không trả về một điểm, mà dao động theo $\mu=\mu_{\eta,\lambda,S}$. Lỗi của SGD được định nghĩa là $\bar L=\mathbb E_{w\sim\mu}L(w)$, ước lượng bằng 8 chuỗi × 40 mẫu $=320$ mẫu cho mỗi tập train.
 
@@ -553,7 +553,7 @@ $$
 Code dùng hai giá trị entropy:
 
 - entropy thô $h=\ln n$;
-- entropy hiệu dụng sau khi gộp các ánh xạ "gần như chỉ co" thành một. Với $\kappa_i=\eta\,\mathbb E_\mu[\sigma(-m_i)]\,\lVert z_i\rVert$ là độ lớn cú đẩy của điểm $i$, đặt $k_{\rm eff}=\#\{i:\kappa_i\ge0.1\max_j\kappa_j\}$. Khi đó
+- entropy hiệu dụng sau khi gộp các ánh xạ "gần như chỉ co" thành một. Với $\kappa_i=\eta\thinspace \mathbb E_\mu[\sigma(-m_i)]\thinspace \lVert z_i\rVert$ là độ lớn cú đẩy của điểm $i$, đặt $k_{\rm eff}=\operatorname{card}\lbrace i:\kappa_i\ge0.1\max_j\kappa_j\rbrace $. Khi đó
 
 $$
 h_{\rm eff}=\frac{k_{\rm eff}}{n}\ln n-p_0\ln p_0,\qquad p_0=1-\frac{k_{\rm eff}}{n}.
@@ -578,14 +578,14 @@ Theo E4, $\Sigma\approx\eta C/(2H)$, nên cỡ đám mây $\propto\sqrt\eta$.
 **Kendall $\tau$.** Với mỗi tập train và mỗi $\lambda$, chỉ đổi $\eta$ (3 giá trị), rồi tính
 
 $$
-\tau=\frac{\#\text{cặp cùng thứ tự}-\#\text{cặp ngược thứ tự}}{\binom{3}{2}}\in\{\pm1,\pm\tfrac13\}
+\tau=\frac{N_{\rm cùng}-N_{\rm ngược}}{\binom{3}{2}}\in\lbrace \pm1,\pm\tfrac13\rbrace 
 $$
 
-giữa $\mathcal R$ và gap (hoặc lỗi test). Lấy trung bình trên $40\times3=120$ nhóm. Câu hỏi: khi dữ liệu cố định, $\mathcal R$ có xếp đúng thứ tự cấu hình nào tổng quát hoá tốt hơn không?
+giữa $\mathcal R$ và gap (hoặc lỗi test), trong đó $N_{\rm cùng}$ và $N_{\rm ngược}$ là số cặp được xếp cùng thứ tự và ngược thứ tự. Lấy trung bình trên $40\times3=120$ nhóm. Câu hỏi: khi dữ liệu cố định, $\mathcal R$ có xếp đúng thứ tự cấu hình nào tổng quát hoá tốt hơn không?
 
 ### Code (`run_generalization.py`)
 
-- `E5()`: với $n\in\{20,80\}$, sinh 40 tập train; với mỗi $(\eta,\lambda)\in\{0.05,0.2,0.8\}\times\{10^{-3},10^{-2},10^{-1}\}$, chạy 8 chuỗi SGD ($b=1$) cho mỗi tập, bắt đầu tại $w^\star_\lambda$. Burn-in $2\tau+50$, rồi ghi 40 mẫu, mỗi $\tau/4$ bước, với `lyap=True`. Tổng cộng $2\times9\times40=720$ dòng, lưu vào `out/E5_rows.json`.
+- `E5()`: với $n\in\lbrace 20,80\rbrace $, sinh 40 tập train; với mỗi $(\eta,\lambda)\in\lbrace 0.05,0.2,0.8\rbrace \times\lbrace 10^{-3},10^{-2},10^{-1}\rbrace $, chạy 8 chuỗi SGD ($b=1$) cho mỗi tập, bắt đầu tại $w^\star_\lambda$. Burn-in $2\tau+50$, rồi ghi 40 mẫu, mỗi $\tau/4$ bước, với `lyap=True`. Tổng cộng $2\times9\times40=720$ dòng, lưu vào `out/E5_rows.json`.
 - `E5_analyze()`: tính các đại lượng dẫn xuất, bảng trung bình (18 cấu hình), Kendall $\tau$, các cận cổ điển, rồi vẽ hình. Kết quả lưu vào `out/E5.json`.
 
 ### Kết quả (`out/E5.json`)
