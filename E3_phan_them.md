@@ -77,33 +77,25 @@ Mọi thứ tính tại tâm. Ký hiệu:
 - $`\xi_i`$ là nhiễu gradient tại tâm, $`C`$ là hiệp phương sai của nó.
 - $`Q`$ là phép chiếu bỏ hướng $`v_1`$.
 
-```math
-\Delta_2 = \frac{\eta}{n}\sum_i\Big[s_i'\, z_i^\top b + \tfrac12 s_i''\, z_i^\top\Sigma z_i\Big](z_i^\top v_1)^2,
-\qquad
-\Delta_3 = \eta\,\mathrm{tr}(BX)
-```
+$`\displaystyle \Delta_2 = \frac{\eta}{n}\sum_i\Big[s_i'\, z_i^\top b + \tfrac12 s_i''\, z_i^\top\Sigma z_i\Big](z_i^\top v_1)^2`$
+
+$`\displaystyle \Delta_3 = \eta\,\mathrm{tr}(BX)`$
 
 Ba ma trận phụ:
 
-```math
-B = \frac1n\sum_i s_i'\,(z_i^\top v_1)\, Qz_i z_i^\top,
-\qquad
-K = \frac1n\sum_i s_i\,(z_i^\top v_1)\,\xi_i (Qz_i)^\top
-```
+$`\displaystyle B = \frac1n\sum_i s_i'\,(z_i^\top v_1)\, Qz_i z_i^\top`$
 
-```math
-D = \frac1n\sum_i s_i\, Qz_i (Qz_i)^\top - (h_{\min}-\lambda)\,Q
-```
+$`\displaystyle K = \frac1n\sum_i s_i\,(z_i^\top v_1)\,\xi_i (Qz_i)^\top`$
+
+$`\displaystyle D = \frac1n\sum_i s_i\, Qz_i (Qz_i)^\top - (h_{\min}-\lambda)\,Q`$
 
 Khi đó $`\Sigma`$, $`X`$, $`b`$ là nghiệm của hệ tuyến tính:
 
-```math
-H\Sigma+\Sigma H = \eta C,
-\qquad
-HX + XD = -\Sigma B^\top + \eta K,
-\qquad
-Hb = -\frac{1}{2n}\sum_i s_i'\,(z_i^\top\Sigma z_i)\, z_i
-```
+$`\displaystyle H\Sigma+\Sigma H = \eta C`$
+
+$`\displaystyle HX + XD = -\Sigma B^\top + \eta K`$
+
+$`\displaystyle Hb = -\frac{1}{2n}\sum_i s_i'\,(z_i^\top\Sigma z_i)\, z_i`$
 
 Trong code: hàm `theory` ở `e3_tools.py`.
 
@@ -114,11 +106,9 @@ Trong code: hàm `theory` ở `e3_tools.py`.
 
 **Cận dưới.** Khai triển bình phương độ dài của $`J_i u`$ được
 
-```math
-\lVert J_i u\rVert^2 = (1-\eta\lambda)^2(1-q_i),
-\qquad
-q_i = \frac{2\eta\, s_i(z_i^\top u)^2}{1-\eta\lambda}\Big(1-\frac{t_i}{2}\Big)
-```
+$`\displaystyle \lVert J_i u\rVert^2 = (1-\eta\lambda)^2(1-q_i)`$
+
+$`\displaystyle q_i = \frac{2\eta\, s_i(z_i^\top u)^2}{1-\eta\lambda}\Big(1-\frac{t_i}{2}\Big)`$
 
 Vì $`-\ln(1-q)\ge q`$ nên mỗi bước co thêm ít nhất $`q_i/2`$. Lấy trung bình theo mẫu bốc được thì ra một dạng toàn phương của u, mà dạng toàn phương thì không nhỏ hơn trị riêng nhỏ nhất. Bước này xoá hẳn u khỏi bài toán.
 
