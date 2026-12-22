@@ -1,0 +1,9 @@
+vòng lặp: C (gcc)
+E3.4 η=0.025: Δ = 3.0116e-05; sai số bậc một 0.054%, bậc hai 0.013%, 2 sai số chuẩn 0.039%
+E3.4 η=0.05 : Δ = 6.0269e-05; sai số bậc một 0.117%, bậc hai 0.035%, 2 sai số chuẩn 0.057%
+E3.4 η=0.1  : Δ = 1.2066e-04; sai số bậc một 0.216%, bậc hai 0.052%, 2 sai số chuẩn 0.076%
+E3.4 η=0.2  : Δ = 2.4174e-04; sai số bậc một 0.389%, bậc hai 0.062%, 2 sai số chuẩn 0.106%
+E3.4 η=0.4  : Δ = 4.8549e-04; sai số bậc một 0.802%, bậc hai 0.151%, 2 sai số chuẩn 0.156%
+E3.4 η=0.8  : Δ = 9.7745e-04; sai số bậc một 1.459%, bậc hai 0.165%, 2 sai số chuẩn 0.211%
+E3.4 η=1.6  : Δ = 1.9809e-03; sai số bậc một 2.754%, bậc hai 0.200%, 2 sai số chuẩn 0.304%
+E3.4 xong sau 14s

@@ -1,7 +1,3 @@
-"""
-run_mechanism.py — E1..E4: cơ chế nối max-margin (Nacson) với hình học của độ đo bất biến (Camuto).
-Chạy:  python run_mechanism.py E1   (hoặc E2, E3, E4, all)
-"""
 import sys, json, numpy as np
 from core import *
 plt = style()
@@ -9,10 +5,6 @@ OUT = {}
 
 def unit(v): return v / np.linalg.norm(v)
 
-# =====================================================================================
-# E1 — Tái hiện Nacson et al. 2019 (lam = 0): hướng -> max-margin, ||w|| ~ log t,
-#      loss ~ 1/t, và "eta tỉ lệ với b => tốc độ theo epoch không phụ thuộc b".
-# =====================================================================================
 def E1():
     rng = np.random.default_rng(1)
     n = 100; Z, u, up = designed2d(n, 2, rng)
@@ -51,10 +43,6 @@ def E1():
     fig.tight_layout(); fig.savefig("figs/E1_nacson.png"); OUT["E1"] = dict(gamma=gamma, per_b=res)
     print("E1", json.dumps(OUT["E1"], indent=1, default=float))
 
-# =====================================================================================
-# E2 — Cầu nối: lam -> 0.  Nghiệm/độ đo dừng của SGD có regularization tiến về max-margin;
-#      trọng số gradient của từng mẫu tiến về biến đối ngẫu alpha_i của SVM.
-# =====================================================================================
 def E2():
     rng = np.random.default_rng(2)
     n = 100; Z, u, up = designed2d(n, 2, rng)
@@ -67,7 +55,7 @@ def E2():
         ang.append(np.degrees(np.arccos(np.clip(unit(w) @ unit(w_hat), -1, 1))))
         tv.append(0.5 * np.abs(s / s.sum() - alpha / alpha.sum()).sum())
     rho, ang, tv = map(np.array, (rho, ang, tv))
-    
+
     at = alpha[alpha > 0] / alpha.sum(); k_eff = np.exp(-(at * np.log(at)).sum())
     pred = []
     for lam in lams:
@@ -79,7 +67,7 @@ def E2():
         w0 = w_star(Z, lam); tau = int(1 / (eta * lam))
         o = sgd(Z, eta, lam, np.tile(w0, (64, 1)), rng, burn=2 * tau, n_rec=60, rec_every=max(tau // 4, 1))
         Wr = o["rec"].reshape(-1, 2)
-        th = np.degrees(np.arctan2(Wr @ up, Wr @ u))            # góc lệch so với w_hat (có dấu)
+        th = np.degrees(np.arctan2(Wr @ up, Wr @ u))
         sg_l.append(lam); sg_mean.append(abs(th.mean())); sg_std.append(th.std())
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.9))
     ax[0].semilogx(lams, rho, color=C1, label="ρ_λ = γ‖w*_λ‖ (Newton)")
@@ -99,12 +87,6 @@ def E2():
                      sgd=dict(lam=sg_l, angle_bias=sg_mean, angle_std=sg_std))
     print("E2", json.dumps(OUT["E2"], indent=1, default=float))
 
-# =====================================================================================
-# E3 — Jacobian/Hessian viết theo support vector:
-#        H(w*_λ) ≈ λ [ I + ρ_λ G ],   G = Σ_i α_i z_i z_i^T,   ρ_λ = γ‖w*_λ‖
-#      và số mũ Lyapunov của SGD ≈ η·eig(H), trong khi tốc độ co theo chuẩn toán tử
-#      (đại lượng trong Corollary 1 của Camuto) kẹt ở η·λ khi b < d.
-# =====================================================================================
 def E3():
     rng = np.random.default_rng(3); n = 100; eta = 0.5
     cfgs = [("k=1", 1, (1, 1)), ("k=2, a₁a₂=0.25", 2, (0.5, 0.5)), ("k=2, a₁a₂=0.5", 2, (1.0, 0.5)),
@@ -150,25 +132,19 @@ def E3():
     for r in rows_l: print("E3L", r["data"], f"lam={r['lam']:g}", "chi", np.round(r["chi"], 6), "etaH", np.round(r["etaH"], 6),
                            f"camuto {r['camuto_rate']:.6f} eta*lam {r['eta_lam']:.6f}")
 
-# =====================================================================================
-# E4 — Hình học của độ đo bất biến: đám mây iterate nằm trong span(support vectors).
-#   (a,b) 2D: k=1 -> đoạn thẳng (chiều ≈1), k=2 -> mảng 2 chiều; đếm ô N(δ).
-#   (c)   phần phương sai nằm ngoài span(SV) -> 0 khi λ -> 0 (đo và dự đoán tuyến tính hoá).
-#   (d)   d=10: số hướng PCA đáng kể của đám mây = số support vector.
-# =====================================================================================
 def E4():
     rng = np.random.default_rng(4); n = 100; eta = 0.5; lam = 1e-3
     fig, ax = plt.subplots(1, 4, figsize=(16.5, 4.1)); res = {}
-    lam_ab, gap_ab = 1e-4, 2.0                                       # khe margin lớn để tách thang rõ
+    lam_ab, gap_ab = 1e-4, 2.0
     for k, col in [(2, C2), (1, C1)]:
         Z, u, up = designed2d(n, k, rng, gap=gap_ab)
         w0 = w_star(Z, lam_ab); tau = int(1 / (eta * lam_ab))
         o = sgd(Z, eta, lam_ab, np.tile(w0, (256, 1)), rng, burn=tau, n_rec=4000, rec_every=20)
-        P = (o["rec"].reshape(-1, 2) - w0) @ np.stack([u, up]).T      # toạ độ (dọc ŵ, vuông góc ŵ)
+        P = (o["rec"].reshape(-1, 2) - w0) @ np.stack([u, up]).T
         sd = P.std(0); D = np.ptp(P, 0).max()
         deltas = D / 2 ** np.arange(1, 13); N = box_counts(P, deltas)
         ok = N < len(P) / 20
-        loc = np.diff(np.log(N)) / np.log(2)                          # độ dốc cục bộ giữa hai thang liên tiếp
+        loc = np.diff(np.log(N)) / np.log(2)
         res[f"k={k}"] = dict(std_along=sd[0], std_perp=sd[1], N=N.tolist(), local_slope=loc.tolist(), usable=ok.tolist())
         ax[1].loglog(D / deltas[ok], N[ok], "o-", color=col, label=f"k={k} support vector")
         sub = P[rng.choice(len(P), 6000, replace=False)]
@@ -179,7 +155,6 @@ def E4():
     ax[1].set_title("k=1: chiều 1 ở thang thô → 2 ở thang mịn")
     ax[0].set_aspect("equal", "datalim"); ax[0].set_xlabel("lệch dọc ŵ"); ax[0].set_ylabel("lệch vuông góc ŵ")
     ax[0].legend(markerscale=5); ax[0].set_title("Đám mây dừng quanh w*_λ (λ=1e-4)")
-    # (c) phương sai ngoài span(SV), k=1
     rc = {}
     for gap, col in [(0.5, C1), (1.0, C2)]:
         Z, u, up = designed2d(n, 1, np.random.default_rng(40), gap=gap)
@@ -198,7 +173,6 @@ def E4():
     ax[2].invert_xaxis(); ax[2].set_xlabel("λ"); ax[2].set_ylabel("tỉ lệ phương sai ⊥ span(SV)"); ax[2].legend(fontsize=8)
     ax[2].set_title("k=1: phương sai ngoài span(SV) → 0")
     res["var_outside_span"] = rc
-    # (d) d = 10
     d = 10; rd = {}
     for k, col, mk in [(1, C1, "o"), (3, C2, "s"), (5, C3, "^")]:
         Z, u = designed_d(200, k, d, np.random.default_rng(50 + k))

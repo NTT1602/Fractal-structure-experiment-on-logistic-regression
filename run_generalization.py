@@ -1,12 +1,3 @@
-"""
-run_generalization.py — E5, E6.
-E5: tổng quát hoá.  Dữ liệu ngẫu nhiên từ một phân phối tách được; quét (η, λ); so khoảng cách
-    tổng quát hoá (0-1 và logistic) với các độ đo phức tạp:
-      - Camuto:  R = ln n / (−E ln‖J‖_op)                (thuật toán; mù dữ liệu khi b<d)
-      - k/n (leave-one-out), R²/(γ²n) (margin)            (dữ liệu; mù thuật toán)
-      - chiều Lyapunov với entropy thô ln n / entropy hiệu dụng (gộp các ánh xạ gần như chỉ co)
-    và tách gap = gap của tâm w*_λ + phần do đám mây SGD quanh tâm.
-"""
 import sys, json, itertools, numpy as np
 from scipy.stats import kendalltau
 from core import *
@@ -15,7 +6,6 @@ plt = style()
 U_TRUE = np.array([np.cos(np.deg2rad(40)), np.sin(np.deg2rad(40))])
 
 def sample_pop(n, rng, g0=0.02, scale=(1.5, 0.5), rmax=3.0):
-    """x ~ N(0, diag(1.5², 0.5²)), y = sign(u·x), bỏ dải |u·x| < g0 và ‖x‖ > rmax.  Trả về z = y·x."""
     Z = np.empty((0, 2))
     while len(Z) < n:
         x = rng.normal(size=(4 * n + 50, 2)) * scale; p = x @ U_TRUE
@@ -52,7 +42,7 @@ def E5():
                     train01=(mtr <= 0).mean(), test01=(mte <= 0).mean(),
                     trainlog=logloss(mtr).mean(), testlog=logloss(mte).mean(),
                     svm_test01=(Zte @ w_hat <= 0).mean(),
-                    c_train01=(Z @ wc <= 0).mean(), c_test01=(Zte @ wc <= 0).mean(),      # tại tâm w*_λ
+                    c_train01=(Z @ wc <= 0).mean(), c_test01=(Zte @ wc <= 0).mean(),
                     k=int((alpha > 1e-8).sum()), gamma=1 / np.linalg.norm(w_hat), Rx=np.linalg.norm(Z, axis=1).max(),
                     chi1=chi1, chi2=chi2, cop=cop, k_eff=ke, h_eff=h_eff,
                     camuto=np.log(n) / cop, ky_raw=kaplan_yorke(np.log(n), [chi1, chi2]), ky_eff=kaplan_yorke(h_eff, [chi1, chi2]),
@@ -64,8 +54,8 @@ def E5_analyze():
     rows = json.load(open("out/E5_rows.json"))
     for r in rows:
         r["gap01"] = r["test01"] - r["train01"]; r["gaplog"] = r["testlog"] - r["trainlog"]
-        r["gapC"] = r["c_test01"] - r["c_train01"]          # gap của tâm w*_λ (tất định, phụ thuộc dữ liệu)
-        r["gapF"] = r["gap01"] - r["gapC"]                  # phần do đám mây SGD quanh tâm
+        r["gapC"] = r["c_test01"] - r["c_train01"]
+        r["gapF"] = r["gap01"] - r["gapC"]
         r["dtest"] = r["test01"] - r["c_test01"]; r["dtrain"] = r["train01"] - r["c_train01"]
         r["loo"] = r["k"] / r["n"]; r["margin"] = r["Rx"] ** 2 / (r["gamma"] ** 2 * r["n"])
     ns = sorted({r["n"] for r in rows}); etas = sorted({r["eta"] for r in rows}); lams = sorted({r["lam"] for r in rows})
@@ -80,7 +70,7 @@ def E5_analyze():
               f"{t['dtest']:+.4f} {t['dtrain']:+.4f} {t['gaplog']:+.4f} {t['camuto']:8.0f}  {t['ky_raw']:.2f} {t['k_eff']:5.1f}   {t['rel_cloud']:.4f}")
     for n in ns:
         R = [r for r in rows if r["n"] == n]
-        def tau_eta(target):                                 # cùng dữ liệu, cùng λ, chỉ đổi η: Camuto_R có xếp hạng đúng không?
+        def tau_eta(target):
             out = []
             for d in range(40):
                 for l in lams:
@@ -94,7 +84,6 @@ def E5_analyze():
                                 margin_R2_over_gamma2n=float(np.mean([r["margin"] for r in one])), mean_k=float(np.mean([r["k"] for r in one])))
         print(f"n={n}: Kendall(Camuto_R, ·) khi chỉ đổi η:", res["kendall_eta_only"][n], "| bounds:", res["bounds"][n])
     json.dump(res, open("out/E5.json", "w"), indent=1, default=float)
-    # ---- hình ----
     fig, ax = plt.subplots(1, 2, figsize=(12.5, 4.3)); n = 20; T = [t for t in res["table"] if t["n"] == n]
     for eta, col, mk in zip(etas, [C1, C2, C3], ["o", "s", "^"]):
         tt = [t for t in T if t["eta"] == eta]
