@@ -450,5 +450,3 @@ C là hiệp phương sai của nhiễu gradient. Đọc gọn theo từng hư�
 | Cận áp dụng được không? | Được | Được |
 | Có sát số chiều thật không? | Không | Khá sát |
 | Có đoán được gap không? | Không | Không |
-- Tan et al. *On the Limitations of Fractal Dimension as a Measure of Generalization.* NeurIPS 2024 (cũng nghi tương quan giữa số chiều fractal và gap là do learning rate, nhưng với loại số chiều khác).
-- Vapnik. *Statistical Learning Theory.* Wiley 1998 (cận leave-one-out).
