@@ -333,14 +333,12 @@ Công thức chỉ biết có bao nhiêu bản và mỗi bản nhỏ cỡ nào. 
 
 SGD giống dòng dưới nhưng nặng hơn: 100 bản, mỗi bản còn khoảng 96% diện tích.
 
-**Vậy lý thuyết sai ở đâu?** Không sai. Nó là dấu "≤", và chỉ thành dấu "=" khi có đủ hai điều kiện mà SGD đều trượt:
-
 | Điều kiện để cận sát | SGD | Cận phình thêm |
 |---|---|---|
 | Co đều mọi hướng | Chỉ co thêm theo hướng $`z_i`$ | 2.6 lần (359 → 919) |
 | Các bản sao tách rời nhau | Chồng gần hết lên nhau | khoảng 180 lần (2 → 359) |
 
-E3 chỉ sửa được dòng đầu, nên không cứu được cận.
+E3 chỉ sửa được điều kiện 1.
 
 **Nhận xét.** Trường hợp có lợi nhất, a = (2, 2), η = 0.5:
 
@@ -352,7 +350,7 @@ E3 chỉ sửa được dòng đầu, nên không cứu được cận.
 
 - Tốt lên 2.6–6.6 lần, nhưng **vẫn vô nghĩa**. Muốn cận xuống dưới 2 thì χ₁ phải trên ln(100)/2 = 2.3, trong khi lớn nhất ở đây mới là 0.013.
 - Nhiều chiều mà ít SV (d = 20 hoặc 50, k = 5) thì gần như không được lợi gì: tỉ số chỉ 1.02–1.05.
-- **Hai paper kéo λ về hai phía.** Max-margin cần λ → 0, nhưng khi đó cận nổ tung. Mệnh đề 3 của Camuto cho logistic còn đòi $`\lambda > \frac14\max_i\lVert z_i\rVert^2`$, tức khoảng 2.7 với dữ liệu ở đây.
+- **Hai paper kéo λ về hai phía.** Max-margin cần λ → 0, nhưng khi đó cận quá lớn. Mệnh đề 3 của Camuto cho logistic còn đòi $`\lambda > \frac14\max_i\lVert z_i\rVert^2`$, tức khoảng 2.7 với dữ liệu ở đây.
 
 **Tăng số chiều thì sao?** Cận không nhỏ đi, vì công thức không có d. Cái tăng lên là số chiều thật (dữ liệu hai cụm Gauss, η = 0.5, λ = 10⁻²):
 
@@ -404,35 +402,18 @@ C là hiệp phương sai của nhiễu gradient. Đọc gọn theo từng hư�
 
 **Mục tiêu.** Kiểm tra câu quan trọng nhất: độ phức tạp của Camuto có đoán được gap (lỗi test trừ lỗi train) không? Dùng 40 tập train ngẫu nhiên, quét η và λ.
 
-**Công thức.** Tách làm hai: **gap của SGD = gap của tâm + phần do đám mây.** Rồi so với hai thước đo, một của Camuto (trái) và một của SVM cổ điển, leave-one-out (phải):
-
-```math
-\mathcal R = \frac{\ln n}{-\ln(1-\eta\lambda)}
-\qquad\qquad
-\frac{k}{n}
-```
+**Công thức.** Tách làm hai: **gap của SGD = gap của tâm + phần do đám mây.** Rồi so với hai thước đo, một của Camuto (trái) và một của SVM cổ điển.
 
 **Insight.** Đổi η chỉ làm đám mây to nhỏ, không dời tâm. Đám mây rung thì lỗi train và lỗi test cùng tăng gần như nhau, trừ đi là gần hết.
-
-**Nhận xét.**
-
-- Với n = 20, λ = 10⁻³: cho η tăng 16 lần, $`\mathcal R`$ tụt từ 59 913 xuống 3 743, còn gap đứng yên (2.12 → 2.13 điểm %).
-- Phần do đám mây không quá 0.25 điểm % ở mọi cấu hình.
-- Giữ nguyên dữ liệu, chỉ đổi η: $`\mathcal R`$ không xếp hạng được gap (Kendall −0.07 với n = 20, 0.03 với n = 80). Với lỗi test nó còn xếp **ngược** (−0.35 và −0.54).
-- Cận k/n thì có nghĩa: 9.75%, so với lỗi test thật 1.99% của SVM (n = 20). Cận margin cổ điển ra 53.7, vô nghĩa, vì phân phối này có margin rất nhỏ.
-- **Đổi cả λ thì R và gap lại đi cùng nhau** (Spearman 0.78, so với −0.06 khi chỉ đổi η). Nhưng đó là do λ: λ lớn làm R nhỏ, đồng thời làm mô hình học kém đi nên gap cũng nhỏ. Lỗi test thì cao hơn (2.2% lên 4.7%).
-- "Gap nằm ở tâm" chỉ đúng khi nhiễu SGD nhỏ. Thử nhiễu lớn (d = 200, η = 1, λ = 0.1, nhãn ngẫu nhiên): gap của tâm là 43.3, của SGD chỉ 9.4.
-- Đây là bài toán tuyến tính 2D. Paper gốc báo có tương quan trên VGG, nên kết quả này chưa nói gì về mạng sâu.
-
 ---
 
 <a id="e6"></a>
 
-## E6. R có phân biệt được học thật với học vẹt không?
+## E6. R không phân biệt được học thật với học vẹt 
 
 ![E6](figs/E6_labels.png)
 
-**Mục tiêu.** Học thật là tìm ra quy luật. Học vẹt là nhớ đáp án. Giữ nguyên dữ liệu, chỉ thay nhãn thật bằng nhãn tung đồng xu: không còn quy luật nào để học, mô hình chỉ còn cách học vẹt. Một thước đo tổng quát hoá tốt phải thấy được sự khác nhau này.
+**Mục tiêu.** Giữ nguyên dữ liệu, chỉ thay nhãn thật bằng nhãn tung đồng xu: không còn quy luật nào để học, mô hình chỉ còn cách học vẹt. Một thước đo tổng quát hoá tốt phải thấy được sự khác nhau này.
 
 **Công thức.** Với n = 100, η = 0.5, λ = 10⁻²:
 
@@ -459,56 +440,15 @@ C là hiệp phương sai của nhiễu gradient. Đọc gọn theo từng hư�
 
 ## Chốt lại
 
-1. **SV quyết định gần hết hình học của SGD gần max-margin:** hướng (E1, E2), tốc độ co (E3), hình dạng đám mây (E4). Đây là chỗ nối hai bài.
-2. **Con số của Camuto không thấy điều đó khi b < d,** vì nó chỉ nhìn từng bước. Độ lệch tính được bằng công thức: khoảng η(h_min − λ).
+1. **SV quyết định gần hết hình học của SGD gần max-margin:** hướng (E1, E2), tốc độ co (E3), hình dạng đám mây (E4). \
+2. **Con số của Camuto không thấy điều đó khi b < d,** v
 3. **Sửa chỗ này không cứu được cận ở 2D,** vì các bản sao của đám mây chồng lên nhau. Tăng cả n và d thì cận sát số chiều.
-4. **Nhưng sát số chiều vẫn không đoán được gap.** Ở mô hình tuyến tính, số chiều không phân biệt được học thật với học vẹt, còn margin và số SV thì có.
+4. **Nhưng sát số chiều vẫn không đoán được gap.** Ở mô hình tuyến tính, số chiều không phân biệt được học thật với học vẹt.
 
 | | Tuyến tính, ít chiều hoặc ít mẫu | Tuyến tính, nhiều chiều và nhiều mẫu |
 |---|---|---|
 | Cận áp dụng được không? | Được | Được |
 | Có sát số chiều thật không? | Không | Khá sát |
 | Có đoán được gap không? | Không | Không |
-
-**Cái nào chứng minh được, cái nào mới đo:**
-
-| Kết quả | Tình trạng |
-|---|---|
-| Con số của Camuto = −ln(1 − ηλ) (E3), nên R không đổi theo nhãn (E6) | Chứng minh cho mô hình tuyến tính, b < d, η không quá lớn |
-| Δ ≥ 0 (E3.1) | Chứng minh |
-| Δ ≈ η(h_min − λ) (E3.1) | Chứng minh trong 2D khi η đủ nhỏ ([phần thêm](E3_phan_them.md)). d > 2 mới đo |
-| Δ đo trong T bước có phân phối chuẩn (E3.2) | Cần giả thiết trộn, chưa chứng minh |
-| Công thức ρ (E2), Hessian theo SV (E3) | Suy luận khi λ → 0, đã đo khớp |
-| Số chiều thật ở E3.3 và E6 | Dự đoán bằng công thức Kaplan–Yorke, chưa đo trực tiếp |
-| Đổi η không đổi gap (E5) | Chỉ đo |
-
-**Đáng làm tiếp:**
-
-- Vẫn giữ hình học làm trọng tâm nhưng đổi thước đo: thay số chiều bằng số hướng mà đám mây thật sự dày (E4: bằng số SV), kết hợp với margin. Đây mới là ý tưởng, chưa kiểm kỹ.
-- Viết E6 thành định lý, và thử nhãn ngẫu nhiên trên mạng nơ-ron.
-- Sửa tử số ln n để tính cả chuyện chồng nhau thì cận sát số chiều hơn, nhưng theo E6 thì vẫn chưa giúp đoán gap.
-
----
-
-## Cách chạy
-
-```
-python run_mechanism.py all          # E1–E4, khoảng 5 phút
-python run_e3.py all                 # E3.1–E3.3 và phần thêm
-python run_generalization.py E5      # E5, khoảng 5 phút
-python run_e6.py all                 # E6, bảng batch ở E3, bảng tăng chiều ở E3.3, dưới 1 phút
-```
-
-- Chạy lẻ được: `python run_mechanism.py E2`, `python run_e3.py E3.1`. Chỉ vẽ lại hình: `python run_e3.py figs`, `python run_generalization.py E5a`.
-- Cần `numpy`, `scipy`, `matplotlib`. Số liệu ra `out/`, hình ra `figs/`.
-- `run_e3.py` có gcc thì chạy khoảng 2 phút. Không có gcc thì tự chuyển sang numpy, khoảng 15–20 phút.
-- Windows: gõ `$env:PYTHONIOENCODING="utf-8"` trong PowerShell trước khi chạy, để in được tiếng Việt.
-- `out/E6.json` và `out/E6.log` là của một thí nghiệm cũ đã bỏ. E6 hiện tại ghi ra `out/E6_*`.
-
-## Tài liệu
-
-- Nacson, Srebro, Soudry. *Stochastic Gradient Descent on Separable Data: Exact Convergence with a Fixed Learning Rate.* AISTATS 2019.
-- Camuto, Deligiannidis, Erdogdu, Gürbüzbalaban, Şimşekli, Zhu. *Fractal Structure and Generalization Properties of Stochastic Optimization Algorithms.* NeurIPS 2021.
-- Soudry, Hoffer, Nacson, Gunasekar, Srebro. *The Implicit Bias of Gradient Descent on Separable Data.* JMLR 2018.
 - Tan et al. *On the Limitations of Fractal Dimension as a Measure of Generalization.* NeurIPS 2024 (cũng nghi tương quan giữa số chiều fractal và gap là do learning rate, nhưng với loại số chiều khác).
 - Vapnik. *Statistical Learning Theory.* Wiley 1998 (cận leave-one-out).
