@@ -1,21 +1,21 @@
 # Support vector quyết định hình học của SGD tới đâu?
 
-Hai paper cùng nói về SGD, nhưng nhìn hai thứ khác nhau:
+Hai paper cùng nói về SGD:
 
 - **Nacson et al. 2019:** dữ liệu tách được thì SGD tự đi về hướng max-margin. Hướng này do vài support vector (SV) quyết định.
-- **Camuto et al. 2021:** SGD với learning rate cố định không đứng yên mà nhảy mãi trong một "đám mây". Đám mây càng đơn giản (số chiều fractal nhỏ) thì cận tổng quát hoá càng tốt.
+- **Camuto et al. 2021:** SGD với learning rate cố định không đứng yên. Số chiều fractal nhỏ thì cận tổng quát hoá càng tốt.
 
 **Câu hỏi:** SV có quyết định luôn hình dạng đám mây không? Nếu có, dùng được nó để siết cận tổng quát hoá không?
 
-**Trả lời ngắn:** vế đầu là **có**. Vế sau là **chưa**: đưa SV vào thì cận tốt lên tới 6.6 lần, nhưng vẫn vô nghĩa (vài trăm trở lên, trong khi số chiều thật không thể quá 2).
+**Trả lời ngắn:** vế đầu là **có**. Vế sau là **chưa**: đưa SV vào thì cận tốt lên tới 6.6 lần, nhưng vẫn vô nghĩa (vài trăm trở lên, trong khi số chiều thật không quá 2).
 
 | | Hỏi gì | Thấy gì |
 |---|---|---|
-| [E1](#e1) | Không regularize, SGD đi về đâu? | Về max-margin, nhưng rất chậm (kiểu 1/ln t) |
-| [E2](#e2) | Thêm λ nhỏ thì còn max-margin không? | Còn. λ đóng vai 1/t |
+| [E1](#e1) | (Kiểm chứng Nacson) Không regularize, SGD đi về đâu? | Về max-margin, nhưng rất chậm (kiểu 1/ln t) |
+| [E2](#e2) | (Nối 2 bài) Thêm λ nhỏ thì còn max-margin không? | Còn. λ đóng vai 1/t |
 | [E3](#e3) | SGD co nhanh cỡ nào, ai quyết định? | SV. Con số của Camuto thì không thấy dữ liệu |
 | [E3.1](#e31) | Con số của Camuto lệch bao nhiêu? | Thấp hơn thật 1.6–6.6 lần, cỡ h_min/λ |
-| [E3.2](#e32) | Lệch như thế nào theo xác suất? | Luôn cùng một phía, do vài cú co hiếm khi trúng SV |
+| [E3.2](#e32) | Lệch như thế nào? | Luôn cùng một phía, do vài cú co hiếm khi trúng SV |
 | [E3.3](#e33) | Sửa xong thì cận có dùng được không? | Chưa. Vẫn quá lớn |
 | [E4](#e4) | Đám mây trông thế nào? | Số hướng dày = số SV |
 | [E5](#e5) | Số của Camuto có đoán được gap không? | Không. Gap nằm ở tâm đám mây |
@@ -24,15 +24,15 @@ Hai paper cùng nói về SGD, nhưng nhìn hai thứ khác nhau:
 
 ## Setup
 
-Logistic regression tuyến tính, không bias, dữ liệu tách được, chủ yếu 2D để nhìn được bằng mắt.
+Logistic regression tuyến tính, không bias, dữ liệu tách được, chủ yếu 2D.
 
 | Ký hiệu | Là gì |
 |---|---|
 | $`z_i = y_i x_i`$ | mẫu thứ i, đã nhân nhãn. Phân loại đúng khi $`w^\top z_i > 0`$ |
 | $`m_i = w^\top z_i`$ | margin của mẫu i |
-| $`\hat w`$ | nghiệm SVM cứng, viết theo trọng số đối ngẫu: $`\hat w = \sum_i \alpha_i z_i`$ |
+| $`\hat w`$ | nghiệm SVM cứng, viết theo đối ngẫu: $`\hat w = \sum_i \alpha_i z_i`$ |
 | $`\gamma`$ | margin của SVM |
-| $`k`$ | số support vector, tức số mẫu có $`\alpha_i > 0`$ |
+| $`k`$ | số support vector |
 | $`\eta`$ và $`\lambda`$ | learning rate và hệ số regularization |
 | $`w^\star_\lambda`$ | nghiệm có regularization. Đây là **tâm** của đám mây SGD |
 
@@ -42,7 +42,7 @@ Mỗi bước, SGD bốc ngẫu nhiên một mẫu i rồi cập nhật:
 w \leftarrow (1-\eta\lambda)\, w + \eta\, \sigma(-m_i)\, z_i
 ```
 
-Cả repo xoay quanh một ý: lực kéo của mẫu i là $`\sigma(-m_i) \approx e^{-m_i}`$. **Mẫu có margin lớn gần như không kéo được w, nên cuối cùng chỉ còn SV kéo.**
+Main idea: lực kéo của mẫu i là $`\sigma(-m_i) \approx e^{-m_i}`$. Mẫu có margin lớn gần như không kéo được w, nên cuối cùng chỉ còn SV kéo.
 
 ---
 
@@ -62,7 +62,7 @@ w_t = \hat w \ln t + r_t
 
 với phần dư $`r_t`$ bị chặn. Suy ra ba thứ để đo: chuẩn tăng như $`\frac{1}{\gamma}\ln t`$, loss giảm như $`1/t`$, hướng lệch giảm như $`1/\ln t`$.
 
-**Insight.** w càng dài thì margin càng lớn, mà margin lớn thì gradient tắt dần. Mẫu xa tắt trước, SV tắt sau cùng, nên về cuối chỉ còn SV lái hướng. Lực của SV cũng yếu dần theo hàm mũ, vì vậy chuẩn chỉ tăng kiểu ln t.
+**Insight.** w càng dài thì margin càng lớn, mà margin lớn thì gradient tắt dần. Mẫu xa tắt trước, SV tắt sau cùng, nên về cuối chỉ còn SV ảnh hưởng hướng. Lực của SV cũng yếu dần theo hàm mũ, vì vậy chuẩn chỉ tăng kiểu ln t.
 
 **Nhận xét.**
 
@@ -75,11 +75,11 @@ với phần dư $`r_t`$ bị chặn. Suy ra ba thứ để đo: chuẩn tăng n
 
 <a id="e2"></a>
 
-## E2. Cây cầu nối hai paper: cho λ → 0
+## E2. Nối hai paper: cho λ → 0
 
 ![E2](figs/E2_bridge.png)
 
-**Mục tiêu.** Ở E1, w chạy ra vô cùng nên không có đám mây nào để đo, mà Camuto thì cần đám mây. Cách nối là thêm λ nhỏ. Cần kiểm tra: khi λ → 0, nghiệm có quay lại max-margin không?
+**Mục tiêu.** Ở E1, w chạy ra vô cùng nên không có đám mây fractal nào để đo. Cách nối là thêm λ nhỏ. Cần kiểm tra: khi λ → 0, nghiệm có quay lại max-margin không?
 
 **Công thức.** Đặt hai nghiệm cạnh nhau:
 
@@ -130,7 +130,7 @@ Lấy trung bình các $`m_i`$ với trọng số $`p_i = \gamma^2\alpha_i`$ (t�
 
 <a id="e3"></a>
 
-## E3. SGD co nhanh cỡ nào, và ai quyết định?
+## E3. SGD co nhanh cỡ nào?
 
 ![E3](figs/E3_hessian_lyapunov.png)
 
